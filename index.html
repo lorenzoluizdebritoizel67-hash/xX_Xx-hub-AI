@@ -107,7 +107,14 @@ button{cursor:pointer}
 </main>
 
 <script>
-const API_KEY="AQ.Ab8RN6JXXfCNAAuB3lcpM68BEH0sJMjAdHPSEUpUhI47XXDDnQ";
+const API_KEY="curl "https://generativelanguage.googleapis.com/v1beta/interactions" \
+  -H 'Content-Type: application/json' \
+  -H 'x-goog-api-key: AQ.Ab8RN6KPAtSwXhWDDFdDCfjp7VCVzopnx-qC4wQWNl4du6XGog' \
+  -X POST \
+  -d '{
+    "model": "gemini-4-hydrogen",
+    "input": "Explain how AI works in a few words"
+  }'";
 const PASSWORD="xx_tt";
 
 let currentAnswer="";
