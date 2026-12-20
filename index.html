@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xX_Xx Hub AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b08;color:white;font-family:Arial,sans-serif}
+header{height:62px;background:#101812;border-bottom:1px solid #245333;display:flex;align-items:center;padding:0 15px;gap:15px}
+#menu{font-size:28px;color:#48ed78;background:none;border:0}
+.logo{font-size:20px;font-weight:bold;color:#48ed78}
+main{max-width:750px;margin:auto;padding:16px}
+h1,h2,h3{color:#48ed78}
+.panel{background:#111a13;border:1px solid #294b33;border-radius:13px;padding:16px;margin:15px 0}
+label{display:block;color:#72e991;margin:13px 0 7px}
+input,select,textarea{width:100%;padding:13px;background:#080e09;border:1px solid #365b40;border-radius:8px;color:white;font-size:15px}
+textarea{min-height:125px;resize:vertical}
+button{cursor:pointer}
+.primary{width:100%;background:#168b3c;color:white;border:0;border-radius:8px;padding:14px;margin-top:14px;font-weight:bold}
+.secondary{background:#1b2b20;color:#7df19b;border:1px solid #3d7049;border-radius:8px;padding:11px;margin:7px 5px 0 0}
+#answer{background:#080e09;border:1px solid #294b33;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:100px;line-height:1.5}
+#sidebar{position:fixed;z-index:5;top:0;bottom:0;left:-280px;width:270px;background:#101812;padding:20px;transition:.25s;overflow:auto}
+#sidebar.open{left:0}
+#sidebar button{display:block;width:100%;text-align:left;background:#1b2b20;color:white;border:1px solid #34583c;padding:14px;border-radius:8px;margin:10px 0}
+#overlay{display:none;position:fixed;inset:0;background:#000a;z-index:4}
+#overlay.show{display:block}
+.hidden{display:none!important}
+#login{position:fixed;inset:0;background:#070b08;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginbox{width:100%;max-width:350px;background:#111a13;border:1px solid #365b40;border-radius:15px;padding:25px}
+.loginbox h2{text-align:center}
+.status{color:#72e991;font-size:13px}
+.file{background:#1b2b20;padding:12px;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="loginbox">
+  <h2>xX_Xx Hub AI</h2>
+  <p>Acesso privado</p>
+  <input id="password" type="password" placeholder="Digite sua senha">
+  <button class="primary" onclick="login()">ENTRAR</button>
+  <p id="loginError" class="status"></p>
+ </div>
+</div>
+
+<div id="overlay" onclick="closeMenu()"></div>
+
+<aside id="sidebar">
+ <h2>xX_Xx Hub</h2>
+ <button onclick="showPage('home')">Página inicial</button>
+ <button onclick="showPage('Scripts')">Scripts</button>
+ <button onclick="showPage('APKs')">APKs</button>
+ <button onclick="showPage('Clients')">Clients</button>
+ <button onclick="logout()">Sair</button>
+</aside>
+
+<header>
+ <button id="menu" onclick="openMenu()">☰</button>
+ <div class="logo">xX_Xx Hub AI</div>
+</header>
+
+<main>
+<section id="home">
+ <h1 style="text-align:center">xX_Xx Hub AI</h1>
+ <p style="text-align:center;color:#9eafa2">Seu assistente pessoal de programação.</p>
+
+ <div class="panel">
+  <label>Plataforma</label>
+  <select id="platform">
+   <option>Roblox</option>
+   <option>Free Fire</option>
+   <option>Minecraft</option>
+  </select>
+
+  <label>Formato</label>
+  <select id="format">
+   <option value="lua">Script Lua</option>
+   <option value="apk">APK (código-fonte)</option>
+   <option value="client">Minecraft Client</option>
+  </select>
+
+  <label>Peça seu projeto</label>
+  <textarea id="prompt" placeholder="Descreva o que deseja criar..."></textarea>
+
+  <button class="primary" onclick="generate()">GERAR COM GEMINI</button>
+  <p id="status" class="status"></p>
+ </div>
+
+ <div class="panel">
+  <h3>Resposta da IA</h3>
+  <div id="answer">Sua resposta aparecerá aqui.</div>
+  <button class="secondary" onclick="copyAnswer()">Copiar</button>
+  <button class="secondary" onclick="saveAnswer()">Salvar na pasta</button>
+ </div>
+</section>
+
+<section id="folderPage" class="hidden">
+ <h2 id="folderTitle"></h2>
+ <div class="panel">
+  <div id="folderFiles"></div>
+  <button class="secondary" onclick="showPage('home')">Voltar</button>
+ </div>
+</section>
+</main>
+
+<script>
+const API_KEY="COLOQUE_SUA_CHAVE_GEMINI_AQUI";
+const PASSWORD="XX_TT";
+
+let currentAnswer="";
+let currentFolder="Scripts";
+
+const $=id=>document.getElementById(id);
+
+function login(){
+ if($("password").value===PASSWORD){
+  $("login").classList.add("hidden");
+  $("loginError").textContent="";
+ }else{
+  $("loginError").textContent="Senha incorreta!";
+ }
+}
+
+$("password").addEventListener("keydown",e=>{
+ if(e.key==="Enter")login();
+});
+
+function logout(){
+ $("login").classList.remove("hidden");
+ $("password").value="";
+}
+
+function openMenu(){
+ $("sidebar").classList.add("open");
+ $("overlay").classList.add("show");
+}
+
+function closeMenu(){
+ $("sidebar").classList.remove("open");
+ $("overlay").classList.remove("show");
+}
+
+function showPage(page){
+ closeMenu();
+ if(page==="home"){
+  $("home").classList.remove("hidden");
+  $("folderPage").classList.add("hidden");
+  return;
+ }
+ currentFolder=page;
+ $("home").classList.add("hidden");
+ $("folderPage").classList.remove("hidden");
+ $("folderTitle").textContent=page;
+ renderFiles();
+}
+
+async function generate(){
+ const prompt=$("prompt").value.trim();
+ const platform=$("platform").value;
+ const format=$("format").value;
+
+ if(!prompt){
+  $("status").textContent="Escreva seu pedido primeiro.";
+  return;
+ }
+
+ if(API_KEY==="COLOQUE_SUA_CHAVE_GEMINI_AQUI"){
+  $("status").textContent="Coloque sua chave Gemini no código.";
+  return;
+ }
+
+ $("status").textContent="Gemini está pensando...";
+ $("answer").textContent="Gerando...";
+ currentAnswer="";
+
+ const instructions={
+  lua:"Crie código Lua comentado para projetos próprios e legítimos.",
+  apk:"Crie código-fonte de projeto Android e explique como compilar. Não afirme que gerou um APK instalável.",
+  client:"Crie addons e projetos legítimos para Minecraft."
+ };
+
+ const system="Você é o assistente xX_Xx Hub AI. Responda em português brasileiro. Ajude com programação e projetos próprios. Não produza malware, roubo de contas, cheats para jogos de terceiros ou bypass de segurança. Plataforma: "+platform+". Formato: "+instructions[format];
+
+ try{
+  const response=await fetch(
+   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(API_KEY),
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     systemInstruction:{parts:[{text:system}]},
+     contents:[{role:"user",parts:[{text:prompt}]}],
+     generationConfig:{temperature:0.4,maxOutputTokens:8192}
+    })
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error?.message||"Erro na API Gemini.");
+  }
+
+  currentAnswer=(data.candidates?.[0]?.content?.parts||[])
+   .map(p=>p.text||"").join("\n").trim();
+
+  if(!currentAnswer)throw new Error("O Gemini não retornou texto.");
+
+  $("answer").textContent=currentAnswer;
+  $("status").textContent="Resposta gerada com sucesso!";
+ }catch(error){
+  $("answer").textContent="Erro: "+error.message;
+  $("status").textContent="Não foi possível gerar.";
+ }
+}
+
+async function copyAnswer(){
+ if(!currentAnswer)return alert("Gere uma resposta primeiro.");
+ try{
+  await navigator.clipboard.writeText(currentAnswer);
+  alert("Copiado!");
+ }catch(e){
+  alert("Não foi possível copiar.");
+ }
+}
+
+function saveAnswer(){
+ if(!currentAnswer)return alert("Gere uma resposta primeiro.");
+
+ const folders=JSON.parse(localStorage.getItem("xxhub_files")||"{}");
+ folders[currentFolder]=folders[currentFolder]||[];
+
+ const name=prompt("Nome do arquivo:");
+ if(!name)return;
+
+ folders[currentFolder].push({
+  name:name,
+  content:currentAnswer,
+  date:new Date().toLocaleString("pt-BR")
+ });
+
+ localStorage.setItem("xxhub_files",JSON.stringify(folders));
+ alert("Arquivo salvo em "+currentFolder+"!");
+}
+
+function renderFiles(){
+ const folders=JSON.parse(localStorage.getItem("xxhub_files")||"{}");
+ const files=folders[currentFolder]||[];
+ const area=$("folderFiles");
+ area.innerHTML="";
+
+ if(!files.length){
+  area.textContent="Nenhum arquivo salvo.";
+  return;
+ }
+
+ files.forEach((file,index)=>{
+  const item=document.createElement("div");
+  item.className="file";
+
+  const title=document.createElement("strong");
+  title.textContent=file.name;
+
+  const date=document.createElement("p");
+  date.textContent=file.date;
+
+  const open=document.createElement("button");
+  open.className="secondary";
+  open.textContent="Abrir";
+  open.onclick=()=>{
+   currentAnswer=file.content;
+   $("answer").textContent=file.content;
+   showPage("home");
+  };
+
+  const rename=document.createElement("button");
+  rename.className="secondary";
+  rename.textContent="Renomear";
+  rename.onclick=()=>{
+   const name=prompt("Novo nome:",file.name);
+   if(!name)return;
+   files[index].name=name;
+   folders[currentFolder]=files;
+   localStorage.setItem("xxhub_files",JSON.stringify(folders));
+   renderFiles();
+  };
+
+  const remove=document.createElement("button");
+  remove.className="secondary";
+  remove.textContent="Excluir";
+  remove.onclick=()=>{
+   if(!confirm("Excluir este arquivo?"))return;
+   files.splice(index,1);
+   folders[currentFolder]=files;
+   localStorage.setItem("xxhub_files",JSON.stringify(folders));
+   renderFiles();
+  };
+
+  item.append(title,date,open,rename,remove);
+  area.appendChild(item);
+ });
+}
+</script>
+</body>
+</html>
